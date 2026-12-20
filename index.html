@@ -918,7 +918,7 @@ function pstep(ps,dt,drag,floorY){let any=false;for(let i=0;i<ps.n;i++){if(ps.li
 function view3(canvas,opt){g3();const T=THREE;
  const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});r.setClearColor(0x000000,0);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  const V={r,opt,canvas,sc:new T.Scene(),cam:new T.PerspectiveCamera(opt.host?30:32,1,.5,400),kids:new Map(),objs:new Map(),warns:new Map(),sprites:[],dummy:new T.Object3D(),pr:opt.pr||1,hq:!!opt.hq,
-  camKey:'',camGoal:null,camNow:null,lastSc:-1,gno:-1,ft:[],ftT:0,w:0,h:0,t3:0,me:null,overAt:0,confT:0,lastPuff:0};
+  born:performance.now(),lastR:0,slow:0,camKey:'',camGoal:null,camNow:null,lastSc:-1,gno:-1,ft:[],ftT:0,w:0,h:0,t3:0,me:null,overAt:0,confT:0,lastPuff:0};
  const hemi=new T.HemisphereLight(0xfff8ec,0x9a7650,.74);V.sc.add(hemi);
  const dir=new T.DirectionalLight(0xffeccc,.62);dir.position.set(-16,22,5);dir.target.position.set(0,0,0);V.sc.add(dir,dir.target);V.dir=dir;
  const sc2=dir.shadow.camera;sc2.left=-21;sc2.right=21;sc2.top=16;sc2.bottom=-16;sc2.near=2;sc2.far=70;dir.shadow.mapSize.set(opt.host?2048:1024,opt.host?2048:1024);dir.shadow.bias=-.0006;dir.shadow.normalBias=.03;dir.castShadow=V.hq;
@@ -1001,9 +1001,11 @@ function v3frame(V,s){const T=THREE,r=V.r,nowP=performance.now(),dt=Math.min(.05
  if(s.ph==='over'&&s.winner&&V.overAt){V.confT-=dt;if(V.confT<=0&&nowP-V.overAt<6000){V.confT=.05;const K=V.kids.get(s.winner);if(K){const p=K.k.root.position;for(let i=0;i<10;i++)emit(V.conf,p.x+rnd(-5,5),rnd(5,8),p.z+rnd(-4,3),rnd(-1,1),rnd(-1,.5),rnd(-1,1),rnd(2.4,3.6),pick(['#ff5d6c','#ffd84a','#4fc3f7','#81c784','#b48cff','#ffffff']))}}}
  pstep(V.spark,dt,.94,.05);pstep(V.puff,dt,.9,.05);pstep(V.conf,dt,.97,.03);
  r.render(V.sc,V.cam);
- // 느린 기기는 화질을 저절로 낮춰요
- if(!window.DODGE_LOCKQ)V.ft.push(s.dt);if(V.ft.length>90){const avg=V.ft.reduce((a,b)=>a+b,0)/V.ft.length;V.ft.length=0;
-  if(avg>.034){if(V.hq){V.setHQ(false)}else if(V.pr>.7){V.pr=Math.max(.7,V.pr*.8)}}}}
+ // 느린 기기는 화질을 저절로 낮춰요 (처음 4초·멈칫한 프레임·뒤에 숨은 화면은 빼고, 두 번 연속 느릴 때만)
+ const nowR=performance.now(),fd=V.lastR?(nowR-V.lastR)/1000:0;V.lastR=nowR;
+ if(!window.DODGE_LOCKQ&&fd>0&&fd<.25&&nowR-V.born>4000&&document.visibilityState==='visible')V.ft.push(fd);
+ if(V.ft.length>=90){const avg=V.ft.reduce((a,b)=>a+b,0)/V.ft.length;V.ft.length=0;
+  if(avg>.036){if(++V.slow>=2){V.slow=0;if(V.hq)V.setHQ(false);else if(V.pr>.7)V.pr=Math.max(.7,V.pr*.8)}}else V.slow=0}}
 function mkWarn(V,h){const T=THREE,O=OBJ[h.k],R=O.r*U3;
  const Tp=h.k==='s'?h.t2-h.t1:(h.k==='o'||h.k==='g')?1150:Math.min(h.t2-h.t1,(h.k==='p'?780:660)/h.v*1000),pts=[];for(let tau=0;;tau+=30){const tt=Math.min(tau,Tp),q=hzPos(h,h.t1+tt);pts.push([q.x*U3,q.y*U3]);if(tt>=Tp)break}
  const wdt=Math.max(.85,h.k==='r'?1.9:h.k==='b'?2.0:R*2.1),n=pts.length,pos=new Float32Array(n*6),uv=new Float32Array(n*4),idx=[];let L=0;
